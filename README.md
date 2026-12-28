@@ -191,6 +191,3 @@ python3 -B -m unittest discover -s tests -p "test_*.py" -v
 
 ---
 
-## License
-
-Add your preferred license (e.g., MIT) here.
