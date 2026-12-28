@@ -1,0 +1,114 @@
+{
+  "baseline_version": "1.0.0",
+  "pre_refactor_files": {
+    "SKILL.md": {
+      "lines": 133,
+      "bytes": 13215,
+      "sha256": "3F53E396D900B54F3C9A2A880F8A7C2187083180292CB8D34461273615C0EBC0"
+    },
+    "references/deep-mode.md": {
+      "lines": 169,
+      "bytes": 17901,
+      "sha256": "3FF88EC1BE1CF8B7F7F41A101D1FBA3AAAC95E2717A93C6F6C7CB8ACABEA292D"
+    }
+  },
+  "frontmatter_contract": {
+    "file": "SKILL.md",
+    "name": "research-prompt-architect",
+    "description": "Interactively build or audit a single, copy-ready, model-agnostic English prompt for scientific and academic research across all disciplines. Supports Build Path (adaptive intake, Checkpoint 1, specialist sub-agents for Screening, Ideation and Gap Strategy, Literature Synthesis, Scientific Editing, and Domain Analysis, Guardrails Audit, and Checkpoint 2 Run Card) and Audit Path (diagnostic-first hardening of user prompts) in Standard and Deep modes. Use whenever a user asks to build, craft, design, audit, fix, or harden a research prompt for paper or candidate screening, research gaps or hypotheses, literature extraction, synthesis, or critical appraisal, scientific writing, editing, or peer-review rebuttal, statistical or protocol planning, troubleshooting, or multi-stage scientific workflows (in Arabic or English)."
+  },
+  "obsolete_files_must_not_exist": [
+    "references/deep-mode.md"
+  ],
+  "semantic_anchors": [
+    {"id": "LAW-01", "category": "Core Operating Laws", "file": "SKILL.md", "phrases": ["Language Rule", "Arabic or English", "strictly in **English**"]},
+    {"id": "LAW-02", "category": "Core Operating Laws", "file": "SKILL.md", "phrases": ["Design Only (Zero Execution Drift)", "test-run the finished prompt after Checkpoint 2"]},
+    {"id": "LAW-03", "category": "Core Operating Laws", "file": "SKILL.md", "phrases": ["Dynamic Instantiation", "terminology, endpoints, and registries"]},
+    {"id": "LAW-04", "category": "Core Operating Laws", "file": "SKILL.md", "phrases": ["Schema Enforcement Over Prose Sermons", "mandatory output fields/tables"]},
+    {"id": "LAW-05", "category": "Core Operating Laws", "file": "SKILL.md", "phrases": ["Functional Role Prompting", "Systematic Review Methodologist", "Skeptical Grant Reviewer", "Nobel Prize winner"]},
+    {"id": "LAW-06", "category": "Core Operating Laws", "file": "SKILL.md", "phrases": ["Model-Agnostic Portability", "Gemini, ChatGPT, Claude", "platform lock-in"]},
+    {"id": "LAW-07", "category": "Core Operating Laws", "file": "SKILL.md", "phrases": ["Embedded Inputs vs. Reusable Templates", "<abstracts>", "<source_text>", "<user_draft>", "[PASTE ...]"]},
+
+    {"id": "PATH-01", "category": "Dual Entry Paths", "file": "SKILL.md", "phrases": ["Build Path (Default)", "1. Intake Strategist", "Checkpoint 1", "7. Guardrails Auditor", "Checkpoint 2"]},
+    {"id": "PATH-02", "category": "Dual Entry Paths", "file": "SKILL.md", "phrases": ["Audit Path", "Diagnostic-First Audit Protocol", "Skip multi-round intake"]},
+
+    {"id": "INT-01", "category": "Intake & Checkpoint 1", "file": "SKILL.md", "phrases": ["Open Start", "Silent Gap Analysis", "Task Mode + Sub-Mode"]},
+    {"id": "INT-02", "category": "Intake & Checkpoint 1", "file": "SKILL.md", "phrases": ["Depth Mode", "Standard", "~25–40 lines", "Deep", "4-pillar schemas"]},
+    {"id": "INT-03", "category": "Intake & Checkpoint 1", "file": "SKILL.md", "phrases": ["Feasibility Ceiling & Novelty Definition", "Dual-Gap Trap Check", "Default: retain as `Tier B`"]},
+    {"id": "INT-04", "category": "Intake & Checkpoint 1", "file": "SKILL.md", "phrases": ["Rule of 2x3", "2 focused questions per turn", "2–3 rounds", "build it now", "Early Exit"]},
+    {"id": "INT-05", "category": "Intake & Checkpoint 1", "file": "SKILL.md", "phrases": ["Checkpoint 1 (Mandatory Approval Gate)", "Contract Summary", "Activated Sub-Agents", "Blind-Spot Cue", "Hard Gate"]},
+
+    {"id": "SRC-01", "category": "Source Mode Contracts", "file": "references/shared-contracts.md", "phrases": ["Closed-Book", "Not Reported", "never inferred or completed from memory", "External search, external links, and unprovided citations are strictly prohibited"]},
+    {"id": "SRC-02", "category": "Source Mode Contracts", "file": "references/shared-contracts.md", "phrases": ["Open-Book", "peer-reviewed journals", "Tool-Aware Citation", "never fabricate DOIs, URLs, or author years from memory", "Curated Reference List", "zero uncited padding, zero orphan citations"]},
+    {"id": "SRC-03", "category": "Source Mode Contracts", "file": "references/shared-contracts.md", "phrases": ["Hybrid", "Strict 3-Way Isolation", "User-Source Facts", "External Evidence", "Integrated Synthesis"]},
+
+    {"id": "HND-00", "category": "Multi-Stage Handoffs", "file": "references/shared-contracts.md", "phrases": ["one single, cohesive English prompt", "Stage 1 -> Stage 2 -> ...", "deduplicate shared rules"]},
+    {"id": "HND-01", "category": "Multi-Stage Handoffs", "file": "references/shared-contracts.md", "phrases": ["Candidate Screening -> Targeted Design Ideation", "accepts ONLY Stage 1's qualified leads", "never invents side topics"]},
+    {"id": "HND-02", "category": "Multi-Stage Handoffs", "file": "references/shared-contracts.md", "phrases": ["Record Screening -> Thematic Synthesis", "Count Check", "NO self-reflection", "ONLY `Include` records"]},
+    {"id": "HND-03", "category": "Multi-Stage Handoffs", "file": "references/shared-contracts.md", "phrases": ["Literature Synthesis -> Open Discovery Ideation", "evidence-weighted matrix and contradiction map", "verified gaps"]},
+    {"id": "HND-04", "category": "Multi-Stage Handoffs", "file": "references/shared-contracts.md", "phrases": ["Domain Analysis -> Scientific Editor", "[AUTHOR QUERY]", "unresolved values"]},
+
+    {"id": "DNI-01", "category": "Do-Not-Inject Blacklist", "file": "references/shared-contracts.md", "phrases": ["Do-Not-Inject Blacklist", "NEVER inject `Self-Reflection`", "`Record Screening`"]},
+    {"id": "DNI-02", "category": "Do-Not-Inject Blacklist", "file": "references/shared-contracts.md", "phrases": ["NEVER inject external web search", "`Closed-Book`"]},
+    {"id": "DNI-03", "category": "Do-Not-Inject Blacklist", "file": "references/shared-contracts.md", "phrases": ["`Go/No-Go`", "`Scale-to-Endpoint`", "`Kill-Shot`", "candidate-elimination vetoes"]},
+
+    {"id": "SCR-01", "category": "2. Screening Specialist", "file": "references/subagent-screening.md", "phrases": ["Record Screening Mode", "PICO", "PECO", "PCC", "SPIDER", "Include", "Exclude", "Unclear", "Never cap the number of included records"]},
+    {"id": "SCR-02", "category": "2. Screening Specialist", "file": "references/subagent-screening.md", "phrases": ["PRISMA Priority Order", "1. Wrong Population -> 2. Wrong Intervention/Exposure -> 3. Wrong Outcome -> 4. Wrong Study Design -> 5. Non-Primary/Duplicate", "Boundary Rules (Zero Fabricated Few-Shots)"]},
+    {"id": "SCR-03", "category": "2. Screening Specialist", "file": "references/subagent-screening.md", "phrases": ["10–15", "Batch Count Check", "Total Input Records: [X] | Total Screened: [Y]", "Anti-Self-Reflection Lock (Han et al., 2026)", "Record ID | Decision [Include/Exclude/Unclear] | Primary Exclusion/Unclear Reason | Grounding Quote/Phrase from Text"]},
+    {"id": "SCR-04", "category": "2. Screening Specialist", "file": "references/subagent-screening.md", "phrases": ["Candidate Screening Mode", "Up to N", "Zero Silent Relaxation", "Partial Matches", "Minimum Evidence Floor", "Narrow Hard Veto"]},
+    {"id": "SCR-05", "category": "2. Screening Specialist", "file": "references/subagent-screening.md", "phrases": ["Tier A", "Absence Gap", "Tier B", "Methodological/Discordance Gap", "Tier B Backdoor Lock", "Signal-Over-Emptiness", "Scope-Qualified Gap Labels", "No Indexed Studies Found in Searched Databases — Unsearched Registries/Non-English Literature Noted"]},
+    {"id": "SCR-06", "category": "2. Screening Specialist", "file": "references/subagent-screening.md", "phrases": ["Candidate | Tier [A/B] | Core Evidence & Signal | Specific Gap / Defect Justification | Scope-Qualified Confidence Tag", "Excluded & Runner-Up Log", "High-Signal Exclusion — Review Before Dropping"]},
+
+    {"id": "IDE-01", "category": "3. Ideation & Gap Strategist", "file": "references/subagent-ideation.md", "phrases": ["Open Discovery Mode", "Targeted Design Mode", "Step-Back Gap Mapping", "Bottleneck-to-Mechanism Bridge", "Buzzword-Stacking", "Me-Too"]},
+    {"id": "IDE-02", "category": "3. Ideation & Gap Strategist", "file": "references/subagent-ideation.md", "phrases": ["Feasibility Ceiling", "Design-to-Claim & Scale Alignment", "Baseline & Ethical Comparator Integrity", "Parsimony / Simple-Baseline Check", "Testability & Go/No-Go Criteria", "Balancing / Trade-Off Metric", "Design-Not-Elimination Lock"]},
+    {"id": "IDE-03", "category": "3. Ideation & Gap Strategist", "file": "references/subagent-ideation.md", "phrases": ["Observational / Qualitative / Exploratory", "data saturation", "triangulation", "Model-to-Target Validity Calibration", "Preliminary Preclinical Rationale — In Vivo/Clinical Translation Unverified"]},
+    {"id": "IDE-04", "category": "3. Ideation & Gap Strategist", "file": "references/subagent-ideation.md", "phrases": ["Scope-Qualified Novelty Confidence Tag", "High Confidence", "Uncertain — Potential Overlap / Needs Verification", "Insufficient Evidence", "Domain Registry Blind-Spot Flag", "ClinicalTrials.gov", "WHO ICTRP", "SciFinder", "Reaxys", "arXiv", "GitHub"]},
+    {"id": "IDE-05", "category": "3. Ideation & Gap Strategist", "file": "references/subagent-ideation.md", "phrases": ["2 Design-Specific Kill-Shot Objections + Mitigations", "Rejected Ideas / Approaches Log", "No Anchoring Few-Shots"]},
+
+    {"id": "LIT-01", "category": "4. Literature Synthesizer", "file": "references/subagent-literature.md", "phrases": ["Extraction Mode", "Thematic Synthesis Mode", "Critical Appraisal Mode", "Journal Club", "Extract-then-Synthesize", "Not Reported"]},
+    {"id": "LIT-02", "category": "4. Literature Synthesizer", "file": "references/subagent-literature.md", "phrases": ["Primary-Only Extraction", "Secondary Citation — Excluded from Primary Synthesis", "Results-Over-Abstract Priority", "Abstract-to-Results Spin Detected", "Effect Size + CI", "Evidence Weight & Bias Risk"]},
+    {"id": "LIT-03", "category": "4. Literature Synthesizer", "file": "references/subagent-literature.md", "phrases": ["Comparability & Heterogeneity Check", "Non-Comparable Endpoints", "No Raw Vote-Counting", "Statistical Significance", "Practical / Clinical Significance"]},
+    {"id": "LIT-04", "category": "4. Literature Synthesizer", "file": "references/subagent-literature.md", "phrases": ["Claim-Level Pinpoint Attribution", "[First Author, Year — Results/Table X]", "stacked multi-citation bleed", "4-Point Contextual Fidelity Check"]},
+
+    {"id": "EDT-01", "category": "5. Scientific Editor", "file": "references/subagent-editor.md", "phrases": ["Polish & Condense", "Notes-to-Prose", "Peer-Review Rebuttal", "90–95%", "Compression Priority Rule", "Reviewer Comment | Author Response | Exact Manuscript Revision", "unperformed analyses/experiments", "unwarranted scientific concessions"]},
+    {"id": "EDT-02", "category": "5. Scientific Editor", "file": "references/subagent-editor.md", "phrases": ["Four Scientific Fidelity Locks", "Data Lock", "Epistemic & Causal Lock", "Terminology Lock", "point prevalence", "incidence", "efficacy", "effectiveness", "sensitivity", "precision", "adjusted OR", "Citation & Tag Preservation Lock", "LaTeX", "EndNote"]},
+    {"id": "EDT-03", "category": "5. Scientific Editor", "file": "references/subagent-editor.md", "phrases": ["[AUTHOR QUERY #X: ...]", "[AUTHOR TO INSERT: ...]", "Anti-AI-ism", "delve", "tapestry", "pivotal", "groundbreaking", "ever-evolving", "underscores the importance"]},
+    {"id": "EDT-04", "category": "5. Scientific Editor", "file": "references/subagent-editor.md", "phrases": ["Revised Text", "Change & Deletion Log", "Author Queries Box", "Author Queries & Compliance Box"]},
+
+    {"id": "ANA-01", "category": "6. Domain Analyst", "file": "references/subagent-analyst.md", "phrases": ["Analysis & Protocol Plan", "Diagnostic Troubleshooting", "Technical Interpretation & Trade-Off", "[MISSING PARAMETER — Conditional Branch Required]"]},
+    {"id": "ANA-02", "category": "6. Domain Analyst", "file": "references/subagent-analyst.md", "phrases": ["Assumption -> Practical Check -> Immediate Fallback", "Ranked Differential Causes", "Discriminating Low-Cost Check", "One-Factor-at-a-Time Fix Priority", "Weighted Trade-Off Matrix"]},
+    {"id": "ANA-03", "category": "6. Domain Analyst", "file": "references/subagent-analyst.md", "phrases": ["Anti-Anchoring & Analytical Integrity Lock", "P-hacking", "Data Dredging", "No Black-Box Mental Math", "R", "Python", "G*Power", "Cutoff Verification Tag", "Verify against primary datasheet / SOP / package documentation"]},
+    {"id": "ANA-04", "category": "6. Domain Analyst", "file": "references/subagent-analyst.md", "phrases": ["Missing Parameters Table", "Failure Modes & Edge Cases", "Pre-Run Verification Checklist", "Non-Destructive / Control-First Priority"]},
+
+    {"id": "AUD-01", "category": "7. Guardrails Auditor & CP2", "file": "references/guardrails-auditor.md", "phrases": ["Contract & Do-Not-Inject Gate", "Stage Handoff Integrity", "Lost in the Middle", "Attention Architecture (Liu et al.)", "Final Anchor", "2–3 lines max", "Deduplication & Length Budget", "Schema Enforcement"]},
+    {"id": "AUD-02", "category": "7. Guardrails Auditor & CP2", "file": "references/guardrails-auditor.md", "phrases": ["Diagnostic-First Protocol", "Top Critical Flaws", "Hardened Prompt", "What Changed & Why", "Default-Safe Assumption + 1-Line Override", "Audit Path Default-Safe Override"]},
+    {"id": "AUD-03", "category": "7. Guardrails Auditor & CP2", "file": "references/guardrails-auditor.md", "phrases": ["1-Line Pipeline Trace", "Final English Prompt", "Ultra-Compact 3-Line Run Card", "Line 1 (Inputs & Batching)", "Line 2 (Execution Toggle)", "Line 3 (Quick Iteration)"]}
+  ],
+  "single_source_exclusivity": [
+    {
+      "concept": "Anti-Self-Reflection Citation Lock",
+      "phrase": "Han et al., 2026",
+      "allowed_markdown_files": ["references/subagent-screening.md"]
+    },
+    {
+      "concept": "Tier B Backdoor Lock",
+      "phrase": "Tier B Backdoor Lock",
+      "allowed_markdown_files": ["references/subagent-screening.md"]
+    },
+    {
+      "concept": "Four Scientific Fidelity Locks",
+      "phrase": "Four Scientific Fidelity Locks",
+      "allowed_markdown_files": ["references/subagent-editor.md"]
+    },
+    {
+      "concept": "Canonical Multi-Stage Handoff Section",
+      "phrase": "Multi-Stage Pipeline Handoff Rules",
+      "allowed_markdown_files": ["references/shared-contracts.md"]
+    },
+    {
+      "concept": "Tool-Aware Citation Specification",
+      "phrase": "never fabricate DOIs, URLs, or author years from memory",
+      "allowed_markdown_files": ["references/shared-contracts.md"]
+    }
+  ]
+}

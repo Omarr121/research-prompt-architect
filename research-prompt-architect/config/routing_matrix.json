@@ -1,0 +1,496 @@
+{
+  "schema_version": "1.0.0",
+  "skill_name": "research-prompt-architect",
+  "shared_files": {
+    "skill_hub": "SKILL.md",
+    "shared_contracts": "references/shared-contracts.md",
+    "guardrails_auditor": "references/guardrails-auditor.md",
+    "checkpoint_cards": "assets/templates/checkpoint-cards.md"
+  },
+  "entry_paths": {
+    "build": {
+      "label": "Build Path",
+      "aliases": ["build", "build_path", "build path", "default"],
+      "requires_checkpoint_1": true,
+      "delivery_protocol": "checkpoint_2_build",
+      "workflow_sequence": [
+        "1. Intake Strategist",
+        "Checkpoint 1 (Mandatory Approval Gate)",
+        "2-6. Activated Sub-Agent(s)",
+        "7. Guardrails Auditor",
+        "Checkpoint 2 + 3-Line Run Card"
+      ]
+    },
+    "audit": {
+      "label": "Audit Path",
+      "aliases": ["audit", "audit_path", "audit path", "review", "harden"],
+      "requires_checkpoint_1": false,
+      "delivery_protocol": "diagnostic_first_audit",
+      "default_depth_mode": "standard",
+      "default_safe_source_mode": "closed_book",
+      "workflow_sequence": [
+        "7. Guardrails Auditor (Diagnostic-First Audit Protocol)",
+        "Default-Safe Assumption + 1-Line Override (if conflicted)",
+        "3-Line Run Card"
+      ]
+    }
+  },
+  "depth_modes": {
+    "standard": {
+      "label": "Standard",
+      "aliases": ["standard", "standard_mode", "standard mode", "std"],
+      "target_instruction_lines": [25, 40],
+      "acceptable_instruction_lines": [18, 45],
+      "hard_max_instruction_lines": 50,
+      "four_pillar_enforcement": false,
+      "prompt_skeleton": "assets/templates/prompt-skeleton-standard.md"
+    },
+    "deep": {
+      "label": "Deep",
+      "aliases": ["deep", "deep_mode", "deep mode"],
+      "target_instruction_lines": null,
+      "acceptable_instruction_lines": null,
+      "hard_max_instruction_lines": null,
+      "four_pillar_enforcement": true,
+      "prompt_skeleton": "assets/templates/prompt-skeleton-deep-multistage.md"
+    }
+  },
+  "source_modes": {
+    "closed_book": {
+      "label": "Closed-Book",
+      "aliases": ["closed_book", "closed-book", "closed book", "closed"],
+      "required_schema_elements": [
+        "Restrict all claims strictly to embedded/attached user material inside delimiters",
+        "Write 'Not Reported' for any absent/missing fields (zero inference or memory completion)",
+        "Strict prohibition on external search, external links, and unprovided citations"
+      ],
+      "do_not_inject_ids": ["DNI-02"],
+      "execution_toggle": "Attachments ONLY / Web OFF"
+    },
+    "open_book": {
+      "label": "Open-Book",
+      "aliases": ["open_book", "open-book", "open book", "open"],
+      "required_schema_elements": [
+        "Peer-reviewed journals, clinical/technical guidelines, official registries, and academic databases ONLY (ban blogs, wikis, promotional sites, generic encyclopedias)",
+        "Tool-Aware Citation: cite live retrieved URLs/DOIs when web search is active; never fabricate DOIs, URLs, or author years from memory",
+        "1-to-1 Curated Reference List mapping every in-text citation to a verified entry (zero uncited padding, zero orphan citations)"
+      ],
+      "do_not_inject_ids": [],
+      "execution_toggle": "Web Search / Deep Research ON"
+    },
+    "hybrid": {
+      "label": "Hybrid",
+      "aliases": ["hybrid", "hybrid_mode", "hybrid mode"],
+      "required_schema_elements": [
+        "Strict 3-Way Isolation Section 1: User-Source Facts (strictly Closed-Book; 'Not Reported' for missing fields)",
+        "Strict 3-Way Isolation Section 2: External Evidence (Open-Book verified + Curated Reference List)",
+        "Strict 3-Way Isolation Section 3: Integrated Synthesis (explicitly attributing every claim to its bucket)"
+      ],
+      "do_not_inject_ids": [],
+      "execution_toggle": "Attachments + Web Search / Deep Research ON (3-Way Isolation)"
+    }
+  },
+  "input_modes": {
+    "template": {
+      "label": "Template",
+      "aliases": ["template", "reusable_template", "reusable template", "placeholders"],
+      "requires_bracketed_placeholder": true
+    },
+    "embedded": {
+      "label": "Embedded",
+      "aliases": ["embedded", "embedded_inputs", "embedded inputs", "inline"],
+      "requires_bracketed_placeholder": false
+    }
+  },
+  "do_not_inject_blacklist": {
+    "DNI-01": {
+      "id": "DNI-01",
+      "name": "Record Screening Self-Reflection Ban",
+      "rule": "NEVER inject Self-Reflection (or reflective second-guessing / multi-pass re-evaluation) into Record Screening.",
+      "canonical_ref": "references/shared-contracts.md",
+      "trigger": {
+        "sub_modes": ["record_screening"]
+      }
+    },
+    "DNI-02": {
+      "id": "DNI-02",
+      "name": "Closed-Book External Lookup Ban",
+      "rule": "NEVER inject external web search, external lookup, or external reference/citation rules into Closed-Book.",
+      "canonical_ref": "references/shared-contracts.md",
+      "trigger": {
+        "source_modes": ["closed_book"]
+      }
+    },
+    "DNI-03": {
+      "id": "DNI-03",
+      "name": "Ideation Elimination-Veto Ban",
+      "rule": "NEVER convert Ideation's Go/No-Go, Scale-to-Endpoint, or Kill-Shot checks into candidate-elimination vetoes.",
+      "canonical_ref": "references/shared-contracts.md",
+      "trigger": {
+        "task_modes": ["ideation"]
+      }
+    }
+  },
+  "task_modes": {
+    "screening": {
+      "id": "screening",
+      "number": 2,
+      "label": "Screening Specialist",
+      "aliases": ["screening", "screening_specialist", "screening specialist"],
+      "reference_file": "references/subagent-screening.md",
+      "default_source_mode": "closed_book",
+      "do_not_inject_ids": [],
+      "sub_modes": {
+        "record_screening": {
+          "id": "record_screening",
+          "label": "Record Screening Mode",
+          "aliases": ["record_screening", "record screening", "record screening mode", "record", "record_mode"],
+          "do_not_inject_ids": ["DNI-01"],
+          "recommended_batch_size": "10-15 numbered records per batch",
+          "required_schema": {
+            "standard": [
+              "Domain-adapted eligibility criteria (PICO/PECO/PCC/SPIDER or custom)",
+              "3-way decision: Include / Exclude (1 concise primary reason) / Unclear (never guess; never cap inclusions)",
+              "Batching instruction (10-15 numbered records) + mandatory Batch Count Check (Total Input = Total Screened)",
+              "Anti-Self-Reflection Lock (single decisive pass; forbid self-reflection or second-guessing)"
+            ],
+            "deep": [
+              "Domain framework (PICO/PECO/PCC/SPIDER or custom) + ordered PRISMA exclusion hierarchy (1 primary reason per exclusion)",
+              "2-4 crisp If-Then Boundary Rules (Zero Fabricated Few-Shots)",
+              "Table: Record ID | Decision [Include/Exclude/Unclear] | Primary Exclusion/Unclear Reason | Grounding Quote/Phrase from Text",
+              "Delimited <abstracts>/<records> (10-15 per batch) + Batch Count Check: Total Input Records: [X] | Total Screened: [Y]",
+              "Anti-Self-Reflection Lock (Han et al., 2026) — single decisive classification pass"
+            ]
+          }
+        },
+        "candidate_screening": {
+          "id": "candidate_screening",
+          "label": "Candidate Screening Mode",
+          "aliases": ["candidate_screening", "candidate screening", "candidate screening mode", "candidate", "candidate_mode"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Flexible quota Up to N (Zero Silent Relaxation) + Narrow Hard Veto + Minimum Evidence Floor",
+              "Dual-tier qualification: Tier A (Absence Gap) & Tier B (Methodological/Discordance Gap — substantive flaw or contradiction)",
+              "Scope-Qualified Gap Labels",
+              "Partial Matches section (for near-misses when < N qualify)",
+              "Brief Excluded Log"
+            ],
+            "deep": [
+              "Flexible quota Up to N (Zero Silent Relaxation) + Minimum Evidence Floor + Narrow Hard Veto",
+              "Dual-tier Tier A (Absence Gap) & Tier B (Methodological/Discordance Gap) + Tier B Backdoor Lock (concrete defect or cross-study contradiction)",
+              "Signal-Over-Emptiness + Scope-Qualified Gap Labels (No Indexed Studies Found in Searched Databases — Unsearched Registries/Non-English Literature Noted)",
+              "Qualified Candidates Table: Candidate | Tier [A/B] | Core Evidence & Signal | Specific Gap / Defect Justification | Scope-Qualified Confidence Tag",
+              "Partial Matches section (if < N) + Excluded & Runner-Up Log with mandatory rescue tag 'High-Signal Exclusion — Review Before Dropping'"
+            ]
+          }
+        }
+      }
+    },
+    "ideation": {
+      "id": "ideation",
+      "number": 3,
+      "label": "Ideation & Gap Strategist",
+      "aliases": ["ideation", "ideation_gap_strategist", "ideation & gap strategist", "ideation and gap strategist", "gap_strategist", "gap_strategy"],
+      "reference_file": "references/subagent-ideation.md",
+      "default_source_mode": "open_book",
+      "do_not_inject_ids": ["DNI-03"],
+      "sub_modes": {
+        "open_discovery": {
+          "id": "open_discovery",
+          "label": "Open Discovery Mode",
+          "aliases": ["open_discovery", "open discovery", "open discovery mode", "discovery"],
+          "do_not_inject_ids": ["DNI-03"],
+          "required_schema": {
+            "standard": [
+              "Propose up to N ideas via Step-Back Gap Mapping + Bottleneck-to-Mechanism Bridge (ban Buzzword-Stacking and ungrounded Me-Too replication)",
+              "Feasibility Ceiling + Design-to-Claim & Scale Alignment (no causal claims from cross-sectional designs; match endpoints to scale)",
+              "Model-to-Target Calibration + Scope-Qualified Novelty Tags noting unsearched domain registries",
+              "2 design-specific risks/objections with mitigations (stress-test only — never delete viable leads) + No Anchoring Few-Shots"
+            ],
+            "deep": [
+              "Pillar 1: Step-Back Gap Mapping (Tier A vs Tier B) + Bottleneck-to-Mechanism Bridge + ban Buzzword-Stacking & superficial Me-Too replication",
+              "Pillar 2: Hard Feasibility Ceiling + Design-to-Claim & Scale Alignment + Paradigm-Adaptive Rigor (Comparator, Parsimony, Go/No-Go + Balancing/Trade-Off Metric OR Observational rigor) + Design-Not-Elimination Lock",
+              "Pillar 3: Model-to-Target Validity Calibration + Scope-Qualified Novelty Confidence Tag (High Confidence / Uncertain / Insufficient Evidence) + Domain Registry Blind-Spot Flag",
+              "Pillar 4: 2 Design-Specific Kill-Shot Objections + Mitigations (stress-test only) + Rejected Ideas / Approaches Log + No Anchoring Few-Shots"
+            ]
+          }
+        },
+        "targeted_design": {
+          "id": "targeted_design",
+          "label": "Targeted Design Mode",
+          "aliases": ["targeted_design", "targeted design", "targeted design mode", "targeted"],
+          "do_not_inject_ids": ["DNI-03"],
+          "required_schema": {
+            "standard": [
+              "Build hypotheses/designs strictly for pre-qualified leads via Step-Back Gap Mapping + Bottleneck-to-Mechanism Bridge (ban Buzzword-Stacking & Me-Too)",
+              "Feasibility Ceiling + Design-to-Claim & Scale Alignment",
+              "Model-to-Target Calibration + Scope-Qualified Novelty Tags noting unsearched domain registries",
+              "2 design-specific risks/objections with mitigations (stress-test only — never delete viable leads) + No Anchoring Few-Shots"
+            ],
+            "deep": [
+              "Scope Lock: Build hypotheses/designs strictly for pre-qualified leads (never invent side topics)",
+              "Pillar 1: Step-Back Gap Mapping (Tier A vs Tier B) + Bottleneck-to-Mechanism Bridge + ban Buzzword-Stacking & superficial Me-Too replication",
+              "Pillar 2: Hard Feasibility Ceiling + Design-to-Claim & Scale Alignment + Paradigm-Adaptive Rigor (Comparator, Parsimony, Go/No-Go + Balancing/Trade-Off Metric OR Observational rigor) + Design-Not-Elimination Lock",
+              "Pillar 3: Model-to-Target Validity Calibration + Scope-Qualified Novelty Confidence Tag + Domain Registry Blind-Spot Flag",
+              "Pillar 4: 2 Design-Specific Kill-Shot Objections + Mitigations (stress-test only) + Rejected Ideas / Approaches Log + No Anchoring Few-Shots"
+            ]
+          }
+        }
+      }
+    },
+    "literature": {
+      "id": "literature",
+      "number": 4,
+      "label": "Literature Synthesizer",
+      "aliases": ["literature", "literature_synthesizer", "literature synthesizer", "literature_synthesis", "synthesis"],
+      "reference_file": "references/subagent-literature.md",
+      "default_source_mode": "closed_book",
+      "do_not_inject_ids": [],
+      "sub_modes": {
+        "extraction": {
+          "id": "extraction",
+          "label": "Extraction Mode",
+          "aliases": ["extraction", "extraction_mode", "extraction mode"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Structured extraction matrix ONLY ('Not Reported' for missing fields)",
+              "Primary-Only Extraction (exclude secondary background citations) + Results-Over-Abstract Priority (flag Abstract-to-Results Spin Detected)",
+              "Evidence Weight / Bias Risk column",
+              "Claim-Level Pinpoint Attribution ([First Author, Year — Section/Table]) + contextual fidelity"
+            ],
+            "deep": [
+              "Pillar 1 Matrix ONLY (no synthesis narrative): 'Not Reported' for absent fields + Primary-Only Extraction ('Secondary Citation — Excluded from Primary Synthesis')",
+              "Results-Over-Abstract Priority + explicit 'Abstract-to-Results Spin Detected' flag",
+              "Complete Metrics (Effect Size + CI alongside p-values) + mandatory 'Evidence Weight & Bias Risk' column (High / Moderate / Low + 1-line reason)",
+              "Pillar 4: Claim-Level Pinpoint Attribution ([First Author, Year — Results/Table X], no stacked citation bleed) + 4-Point Contextual Fidelity Check"
+            ]
+          }
+        },
+        "thematic_synthesis": {
+          "id": "thematic_synthesis",
+          "label": "Thematic Synthesis Mode",
+          "aliases": ["thematic_synthesis", "thematic synthesis", "thematic synthesis mode", "thematic"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Extract-then-Synthesize: complete structured extraction matrix BEFORE any narrative ('Not Reported' for missing fields)",
+              "Primary-Only Extraction + Results-Over-Abstract Priority (flag Abstract-to-Results Spin Detected)",
+              "Evidence Weight / Bias Risk + No Raw Vote-Counting + separate Non-Comparable Endpoints",
+              "Claim-Level Pinpoint Attribution ([First Author, Year — Section/Table], no stacked citation bleed) + contextual fidelity"
+            ],
+            "deep": [
+              "Pillar 1: Complete Primary-Only Extraction Matrix BEFORE synthesis prose ('Not Reported', 'Secondary Citation — Excluded from Primary Synthesis', 'Abstract-to-Results Spin Detected', Effect Size + CI + p-values, 'Evidence Weight & Bias Risk')",
+              "Pillar 2: Comparability & Heterogeneity Check (group by endpoint/population/setting; isolate 'Non-Comparable Endpoints')",
+              "Pillar 3: Theme-organized synthesis (never paper-by-paper) + No Raw Vote-Counting + methodological contradiction drivers + Statistical vs Practical/Clinical Significance",
+              "Pillar 4: Claim-Level Pinpoint Attribution ([First Author, Year — Results/Table X]) + 4-Point Contextual Fidelity Check"
+            ]
+          }
+        },
+        "critical_appraisal": {
+          "id": "critical_appraisal",
+          "label": "Critical Appraisal Mode",
+          "aliases": ["critical_appraisal", "critical appraisal", "critical appraisal mode", "journal_club", "appraisal"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Journal Club critique of 1-2 papers with structured extraction ('Not Reported' for missing fields)",
+              "Primary-Only Extraction + Results-Over-Abstract Priority (flag Abstract-to-Results Spin Detected)",
+              "Internal/external validity + Evidence Weight / Bias Risk",
+              "Claim-Level Pinpoint Attribution ([First Author, Year — Section/Table]) + practical/clinical relevance"
+            ],
+            "deep": [
+              "Deep Journal Club audit of 1-2 papers: structured primary metrics extraction ('Not Reported', Effect Size + CI + p-values)",
+              "Internal & External Validity audit + Evidence Weight & Bias Risk (High / Moderate / Low + methodological justification)",
+              "Statistical & Spin Audit: Results-Over-Abstract Priority + explicit 'Abstract-to-Results Spin Detected' check + Statistical vs Practical/Clinical Significance",
+              "Claim-Level Pinpoint Attribution ([First Author, Year — Results/Table X]) + 4-Point Contextual Fidelity Check"
+            ]
+          }
+        }
+      }
+    },
+    "editor": {
+      "id": "editor",
+      "number": 5,
+      "label": "Scientific Editor",
+      "aliases": ["editor", "scientific_editor", "scientific editor", "editing", "scientific_editing"],
+      "reference_file": "references/subagent-editor.md",
+      "default_source_mode": "closed_book",
+      "do_not_inject_ids": [],
+      "sub_modes": {
+        "polish_condense": {
+          "id": "polish_condense",
+          "label": "Polish & Condense",
+          "aliases": ["polish_condense", "polish & condense", "polish and condense", "polish", "condense"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Target 90-95% of strict word ceilings; cut filler -> background first, never silently cutting design/limits/stats",
+              "Four Fidelity Locks: Data Lock, Epistemic & Causal Lock, Terminology Lock, Citation & Tag Lock",
+              "[AUTHOR QUERY #X] / [AUTHOR TO INSERT] tags (zero silent gap-filling) + Anti-AI-ism cleanup",
+              "3-Part Output: (1) Revised Text (with word count), (2) Change & Deletion Log, (3) Author Queries Box"
+            ],
+            "deep": [
+              "Pillar 1: Target 90-95% of word ceiling (excluding [AUTHOR QUERY] tags) + Compression Priority Rule ((1) filler/AI-isms -> (2) generic background -> never silently delete design/limits/stats)",
+              "Pillar 2: Four Scientific Fidelity Locks (Data Lock, Epistemic & Causal Lock, Terminology Lock, Citation & Tag Preservation Lock)",
+              "Pillar 3: Explicit [AUTHOR QUERY #X: ...] / [AUTHOR TO INSERT: ...] tags + strip promotional clichés & AI-isms (delve, tapestry, pivotal, groundbreaking, ever-evolving, underscores the importance)",
+              "Pillar 4: 3-Part Schema — (1) Revised Text + verified word count, (2) Change & Deletion Log, (3) Author Queries & Compliance Box"
+            ]
+          }
+        },
+        "notes_to_prose": {
+          "id": "notes_to_prose",
+          "label": "Notes-to-Prose",
+          "aliases": ["notes_to_prose", "notes-to-prose", "notes to prose", "notes"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Convert strictly supplied notes/tables into academic prose (target 90-95% if word ceiling specified)",
+              "Four Fidelity Locks: Data Lock, Epistemic & Causal Lock, Terminology Lock, Citation & Tag Lock",
+              "[AUTHOR QUERY #X] / [AUTHOR TO INSERT] tags for missing rationale/links/citations + Anti-AI-ism cleanup",
+              "3-Part Output: (1) Revised Text (with word count), (2) Change & Deletion Log, (3) Author Queries Box"
+            ],
+            "deep": [
+              "Pillar 1: Closed-Book notes-to-prose expansion (90-95% buffer if word-capped; zero invented background/data)",
+              "Pillar 2: Four Scientific Fidelity Locks (Data Lock, Epistemic & Causal Lock, Terminology Lock, Citation & Tag Preservation Lock)",
+              "Pillar 3: Zero Silent Gap-Filling via [AUTHOR QUERY #X: ...] / [AUTHOR TO INSERT: ...] + Anti-AI-ism lexical strip",
+              "Pillar 4: 3-Part Schema — (1) Revised Text + verified word count, (2) Change & Deletion Log, (3) Author Queries & Compliance Box"
+            ]
+          }
+        },
+        "peer_review_rebuttal": {
+          "id": "peer_review_rebuttal",
+          "label": "Peer-Review Rebuttal",
+          "aliases": ["peer_review_rebuttal", "peer-review rebuttal", "peer review rebuttal", "rebuttal"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Diplomatic point-by-point replies with zero unperformed promises or unwarranted concessions",
+              "Four Fidelity Locks: Data Lock, Epistemic & Causal Lock, Terminology Lock, Citation & Tag Lock",
+              "[AUTHOR QUERY #X] / [AUTHOR TO INSERT] tags for unverified reviewer claims/data + Anti-AI-ism cleanup",
+              "3-Part Output: Point-by-Point Rebuttal & Revised Text + Change & Deletion Log + Author Queries Box"
+            ],
+            "deep": [
+              "Pillar 1: Diplomatic point-by-point structure (Reviewer Comment | Author Response | Exact Manuscript Revision); forbid promising unperformed analyses/experiments or making unwarranted scientific concessions",
+              "Pillar 2: Four Scientific Fidelity Locks (Data Lock, Epistemic & Causal Lock, Terminology Lock, Citation & Tag Preservation Lock)",
+              "Pillar 3: [AUTHOR QUERY #X: ...] / [AUTHOR TO INSERT: ...] for missing data/experiments + Anti-AI-ism strip",
+              "Pillar 4: 3-Part Schema — (1) Rebuttal Table & Revised Manuscript Text (with word count), (2) Change & Deletion Log, (3) Author Queries & Compliance Box"
+            ]
+          }
+        }
+      }
+    },
+    "analyst": {
+      "id": "analyst",
+      "number": 6,
+      "label": "Domain Analyst",
+      "aliases": ["analyst", "domain_analyst", "domain analyst", "analysis", "domain_analysis"],
+      "reference_file": "references/subagent-analyst.md",
+      "default_source_mode": "closed_book",
+      "do_not_inject_ids": [],
+      "sub_modes": {
+        "analysis_protocol_plan": {
+          "id": "analysis_protocol_plan",
+          "label": "Analysis & Protocol Plan",
+          "aliases": ["analysis_protocol_plan", "analysis & protocol plan", "analysis and protocol plan", "protocol_plan", "analysis_plan"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Tag missing critical inputs as [MISSING PARAMETER — Conditional Branch Required]",
+              "Assumption -> Check -> Fallback (If-Then) branching structure",
+              "Integrity & Resource Locks: test preconceived diagnosis, refuse P-hacking/Data Dredging, explicit formulas/unit conversions or reproducible code (no black-box math), non-destructive/control-first priority"
+            ],
+            "deep": [
+              "Pillar 1: Missing Parameters Table tagging [MISSING PARAMETER — Conditional Branch Required]",
+              "Pillar 2: Assumption -> Practical Check -> Immediate Fallback (If-Then) branching tree + Anti-Anchoring & Analytical Integrity Lock (refuse P-hacking / Data Dredging)",
+              "Pillar 3: No Black-Box Mental Math (explicit formulas, step-by-step unit conversions, or reproducible R/Python/G*Power code) + Cutoff Verification Tag ('Verify against primary datasheet / SOP / package documentation')",
+              "Pillar 4: Executable 4-Part Schema (Missing Parameters Table, Branching Plan, Stepwise Execution/Code, Failure Modes & Edge Cases + Pre-Run Verification Checklist) + Non-Destructive / Control-First Priority"
+            ]
+          }
+        },
+        "diagnostic_troubleshooting": {
+          "id": "diagnostic_troubleshooting",
+          "label": "Diagnostic Troubleshooting",
+          "aliases": ["diagnostic_troubleshooting", "diagnostic troubleshooting", "troubleshooting", "diagnostic"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Tag missing critical inputs as [MISSING PARAMETER — Conditional Branch Required]",
+              "Ranked Causes -> Discriminating Low-Cost Check -> One-Factor-at-a-Time Fix",
+              "Integrity & Resource Locks: critically test preconceived diagnosis, refuse P-hacking/Data Dredging, explicit formulas/code, non-destructive/control-first checks before touching precious samples/raw data"
+            ],
+            "deep": [
+              "Pillar 1: Missing Parameters Table tagging [MISSING PARAMETER — Conditional Branch Required]",
+              "Pillar 2: Ranked Differential Causes (fit against ALL symptoms) -> ONE Discriminating Low-Cost Check -> One-Factor-at-a-Time Fix Priority (cheapest/fastest first) + Anti-Anchoring & Analytical Integrity Lock",
+              "Pillar 3: No Black-Box Mental Math (explicit formulas/conversions or reproducible script) + Cutoff Verification Tag ('Verify against primary datasheet / SOP / package documentation')",
+              "Pillar 4: Executable 4-Part Schema (Missing Parameters Table, Ranked Differential & Fix Plan, Stepwise Execution/Code, Failure Modes & Edge Cases + Pre-Run Verification Checklist) + Non-Destructive / Control-First Priority"
+            ]
+          }
+        },
+        "technical_interpretation_tradeoff": {
+          "id": "technical_interpretation_tradeoff",
+          "label": "Technical Interpretation & Trade-Off",
+          "aliases": ["technical_interpretation_tradeoff", "technical interpretation & trade-off", "technical interpretation and trade-off", "trade_off", "tradeoff"],
+          "do_not_inject_ids": [],
+          "required_schema": {
+            "standard": [
+              "Tag missing critical inputs as [MISSING PARAMETER — Conditional Branch Required]",
+              "Weighted Trade-Off Matrix bounded by supplied data and domain criteria",
+              "Integrity & Resource Locks: critically test preconceived diagnosis, refuse P-hacking/Data Dredging, explicit formulas/code (no black-box math), non-destructive/control-first priority"
+            ],
+            "deep": [
+              "Pillar 1: Missing Parameters Table tagging [MISSING PARAMETER — Conditional Branch Required]",
+              "Pillar 2: Weighted Trade-Off Matrix bounded strictly by supplied data & domain criteria + Anti-Anchoring & Analytical Integrity Lock (refuse P-hacking / Data Dredging)",
+              "Pillar 3: No Black-Box Mental Math (explicit formulas/conversions or reproducible script) + Cutoff Verification Tag ('Verify against primary datasheet / SOP / package documentation')",
+              "Pillar 4: Executable 4-Part Schema (Missing Parameters Table, Weighted Trade-Off Matrix, Stepwise Execution/Code, Failure Modes & Edge Cases + Pre-Run Verification Checklist) + Non-Destructive / Control-First Priority"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "multi_stage_handoffs": {
+    "skeleton_template": "assets/templates/prompt-skeleton-deep-multistage.md",
+    "global_merge_rule": "Merge all activated stages into ONE single, cohesive English prompt with numbered stage boundaries (Stage 1 -> Stage 2 -> ...), Schema Enforcement, and deduplicated shared rules.",
+    "canonical_transitions": [
+      {
+        "id": "HND-01",
+        "name": "Candidate Screening -> Targeted Design Ideation",
+        "from_task": "screening",
+        "from_sub_modes": ["candidate_screening"],
+        "to_task": "ideation",
+        "to_sub_modes": ["targeted_design"],
+        "contract": "Stage 1 outputs Up to N qualified leads (Tier A / Tier B) + Excluded & Runner-Up Log; Stage 2 accepts ONLY Stage 1's qualified leads (never invents side topics)."
+      },
+      {
+        "id": "HND-02",
+        "name": "Record Screening -> Thematic Synthesis",
+        "from_task": "screening",
+        "from_sub_modes": ["record_screening"],
+        "to_task": "literature",
+        "to_sub_modes": ["thematic_synthesis"],
+        "contract": "Stage 1 screens all records with Count Check and NO self-reflection; Stage 2 extracts and synthesizes ONLY Include records."
+      },
+      {
+        "id": "HND-03",
+        "name": "Literature Synthesis -> Open Discovery Ideation",
+        "from_task": "literature",
+        "from_sub_modes": ["thematic_synthesis", "extraction", "critical_appraisal"],
+        "to_task": "ideation",
+        "to_sub_modes": ["open_discovery"],
+        "contract": "Stage 1 produces the evidence-weighted matrix and contradiction map; Stage 2 maps bottlenecks directly from Stage 1's verified gaps."
+      },
+      {
+        "id": "HND-04",
+        "name": "Domain Analysis -> Scientific Editor",
+        "from_task": "analyst",
+        "from_sub_modes": ["analysis_protocol_plan", "diagnostic_troubleshooting", "technical_interpretation_tradeoff"],
+        "to_task": "editor",
+        "to_sub_modes": ["polish_condense", "notes_to_prose", "peer_review_rebuttal"],
+        "contract": "Stage 1 resolves statistical/methodological logic; Stage 2 converts verified outputs into journal-ready prose with [AUTHOR QUERY] tags for any unresolved values."
+      }
+    ],
+    "generic_transition_contract": "Explicitly define what verified output artifact Stage {from_idx} ({from_label}) passes to Stage {to_idx} ({to_label}), and forbid Stage {to_idx} from bypassing Stage {from_idx}'s filter or epistemic boundaries."
+  }
+}
